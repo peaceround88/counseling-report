@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>高雄市教師及教保服務人員諮商使用時數填報系統</title>
+<style>
+  :root{--navy:#1B3A5C;--teal:#1F7384;--paper:#F5F8F9;--line:#D5E0E6;--ink:#1c2b36;--mute:#5a6b78;--ok:#1d7a46;--warn:#9a5b00;--bad:#b3341f}
+  *{box-sizing:border-box}
+  html{font-size:17px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+  header{background:var(--navy);color:#fff;padding:.8rem 0}
+  .wrap{max-width:860px;margin:0 auto;padding:0 1rem}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  header h1{font-size:1.05rem;margin:0}
+  header small{display:block;opacity:.8;font-size:.82rem}
+  main.wrap{padding:1.4rem 1rem 3rem}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1.2rem;margin-bottom:1rem}
+  h2{font-size:1.1rem;margin:0 0 .8rem;color:var(--navy)}
+  label{display:block;font-weight:600;margin:.2rem 0 .25rem}
+  input,select,textarea{width:100%;padding:.6rem .7rem;border:1.5px solid #b7c6cf;border-radius:8px;background:#fff;min-height:46px}
+  input.code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:46px;padding:.5rem 1.1rem;border-radius:8px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--navy)}
+  .btn.sm{min-height:38px;padding:.25rem .8rem;font-size:.9rem}
+  .btn.danger{border-color:var(--bad);color:var(--bad);background:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+  .tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}
+  .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;min-height:44px}
+  .tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:.5rem;align-items:start;margin-bottom:.4rem}
+  .row .x{margin-top:2.15rem;min-height:46px;border:1.5px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:1.1rem}
+  .hint{color:var(--mute);font-size:.88rem}
+  .err{color:var(--bad);font-size:.86rem;min-height:1.3em;margin-top:.15rem}
+  input[aria-invalid=true]{border-color:var(--bad);background:#FFF7F5}
+  .ann{background:#E8F1F6;border:1px solid #b9d3e0;color:#1c3a4d;border-radius:8px;padding:.7rem .9rem;margin-bottom:1rem;line-height:1.7}
+  .ann[hidden]{display:none}
+  .ann #ann-text{white-space:pre-line;margin-top:.2rem}
+  .reason-note[hidden]{display:none}
+  .reason-note{margin-top:.6rem;background:#FFF3D6;border:1px solid #ecd28b;color:#6b4a00;border-radius:8px;padding:.6rem .8rem;font-size:.92rem;line-height:1.6}
+  .note{background:#FFF3D6;border:1px solid #ecd28b;color:#6b4a00;border-radius:8px;padding:.6rem .8rem;font-size:.92rem;margin-bottom:1rem}
+  .msg{border-radius:8px;padding:.55rem .8rem;margin:.4rem 0;font-size:.95rem}
+  .msg.ok{background:#E6F4EC;color:var(--ok)} .msg.warn{background:#FFF3D6;color:var(--warn)} .msg.bad{background:#FBE9E5;color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--mute);font-weight:600;font-size:.85rem}
+  .tag{display:inline-block;padding:.05rem .55rem;border-radius:99px;font-size:.82rem;font-weight:700}
+  .tag.ok{background:#E6F4EC;color:var(--ok)} .tag.warn{background:#FFF3D6;color:var(--warn)} .tag.bad{background:#FBE9E5;color:var(--bad)}
+  .big{font-size:2.2rem;font-weight:800;color:var(--teal);line-height:1.2}
+  .scroll{overflow-x:auto}
+  .login{max-width:440px;margin:3rem auto}
+  dialog{border:none;border-radius:12px;padding:1.2rem;max-width:460px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  [hidden]{display:none!important}
+  @media (max-width:560px){ html{font-size:16.5px} .row{grid-template-columns:minmax(0,1fr) 92px 44px} th.hide-s,td.hide-s{display:none} }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>高雄市教師及教保服務人員諮商使用時數填報系統</h1><small id="who">高雄市政府教育局 人事室</small></div>
+  <button class="btn ghost sm" id="logout" hidden>登出</button>
+</div></header>
+
+<main class="wrap">
+  <!-- 登入 -->
+  <section id="login" class="card login">
+    <h2>機構登入</h2>
+    <div id="demo-note" class="note" hidden>目前是示範模式（尚未連上試算表）。請用示範金鑰 <b>DEMO-A</b> 登入。</div>
+    <label for="key">專屬金鑰</label>
+    <input id="key" type="password" autocomplete="off" placeholder="人事室提供的金鑰">
+    <p class="hint">金鑰只給貴機構使用，請勿轉交他人。</p>
+    <button class="btn" id="go" style="width:100%">登入</button>
+    <div id="login-msg"></div>
+  </section>
+
+  <!-- 主畫面 -->
+  <section id="app" hidden>
+    <div id="ann" class="ann" hidden><b>公告</b><div id="ann-text"></div></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="fill">填報</button>
+      <button role="tab" aria-selected="false" data-tab="look">查詢累計時數</button>
+      <button role="tab" aria-selected="false" data-tab="mine">我的紀錄</button>
+      <button role="tab" aria-selected="false" data-tab="rpt" hidden>月結核銷報表</button>
+    </div>
+
+    <!-- 填報 -->
+    <div id="tab-fill" class="card">
+      <h2>填報當日使用</h2>
+      <div class="note">每筆填「補助識別碼」與「時數」。每人全年度累計超過 <b id="cap">12</b> 小時的紀錄，須經人事室同意後才計入，同意前請勿視為可請款。</div>
+      <label for="date">服務日期</label>
+      <input id="date" type="date" style="max-width:220px">
+      <p class="hint" id="date-hint"></p>
+      <div id="rows"></div>
+      <button class="btn ghost sm" id="addrow" type="button">＋ 新增一位</button>
+      <div id="reason-wrap" style="margin-top:1rem">
+        <label for="reason">超額說明（選填）</label>
+        <input id="reason" maxlength="100" placeholder="僅在有人超過全年度上限時才會送審；請勿填寫諮商內容">
+        <div class="reason-note" id="reason-note" hidden><b>提醒</b>：審查附件請另寄送至本局承辦人信箱。</div>
+      </div>
+      <div style="margin-top:1.2rem"><button class="btn" id="submit">送出填報</button></div>
+      <div id="fill-msg" aria-live="polite"></div>
+    </div>
+
+    <!-- 查詢 -->
+    <div id="tab-look" class="card" hidden>
+      <h2>查詢個案本年度累計時數</h2>
+      <p class="hint">僅供確認受理資格。只顯示累計時數，不顯示其他機構名稱或日期。每次查詢都會留下紀錄。</p>
+      <label for="lcode">補助識別碼</label>
+      <input id="lcode" class="code" maxlength="10" autocomplete="off" placeholder="共 10 碼">
+      <div style="margin-top:.8rem"><button class="btn" id="lookup">查詢</button></div>
+      <div id="look-out" aria-live="polite" style="margin-top:1rem"></div>
+    </div>
+
+    <!-- 我的紀錄 -->
+    <div id="tab-rpt" class="card" hidden>
+      <h2>月結核銷報表</h2>
+      <p class="hint">依您已填報且「已計入」的紀錄，自動產生「心理諮商補助核銷報表」Word 檔（教師、教保服務人員分開成頁）。下載後請補填議題、滿意度、回饋，並由負責人簽章。</p>
+      <div class="row" style="display:flex;gap:.6rem;align-items:end;flex-wrap:wrap">
+        <div><label for="rp-from">起始月份</label><input id="rp-from" type="month"></div>
+        <div><label for="rp-to">結束月份</label><input id="rp-to" type="month"></div>
+        <button class="btn" id="rp-dl" type="button">下載核銷報表（Word）</button>
+      </div>
+      <p class="hint">待人事室同意或已退回的紀錄不會列入。</p>
+    </div>
+
+    <div id="tab-mine" class="card" hidden>
+      <h2>我的紀錄</h2>
+      <label for="month">月份</label>
+      <input id="month" type="month" style="max-width:220px">
+      <p id="sum" style="margin:.8rem 0 .4rem"></p>
+      <div class="scroll"><table><thead><tr><th>日期</th><th>代號</th><th>時數</th><th>狀態</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+      <p id="empty" class="hint" hidden>這個月還沒有紀錄。</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="dform">
+    <h2>修改紀錄</h2>
+    <label for="ed-date">日期</label><input id="ed-date" type="date">
+    <label for="ed-h" style="margin-top:.6rem">時數</label><input id="ed-h" type="number" min="1" max="8" step="1">
+    <div id="ed-msg"></div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem;justify-content:flex-end">
+      <button class="btn ghost sm" value="cancel" type="button" id="ed-cancel">取消</button>
+      <button class="btn sm" id="ed-save" type="button">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbx9Pjo5T1yI_52eR4gDqvL0MP4lfOp2bQ65xd-qa_zx4dsf8BuY6sQ-3_jQtjIYHbW_Hw/exec';
+const DEMO = API_URL.includes('【');
+/* ===== 示範模式用的假後端（正式串接 Apps Script 後不會被呼叫）===== */
+const MOCK = (() => {
+  const S = { year:116, dailyMax:3, yearCap:12, unitPrice:1600, budget:480000, reportBackDays:3, lookupPerDay:200, lockedMonths:'2027-02', lookupOpen:1 };
+  const TODAY = '2027-03-15';
+  const insts = [
+    { id:'I01', name:'示範諮商所甲', key:'DEMO-A', active:true },
+    { id:'I02', name:'示範諮商所乙', key:'DEMO-B', active:true },
+    { id:'I03', name:'示範諮商所丙', key:'DEMO-C', active:true }
+  ];
+  let seq = 1; const recs = [], qlog = [], elog = [];
+  const dim = (m) => [31,29,31,30,31,30,31,31,30,31,30,31][m-1];
+  const validDate = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m) return false; const mo=+m[2], d=+m[3]; return mo>=1&&mo<=12&&d>=1&&d<=new Date(+m[1],mo,0).getDate(); };
+  const validCode = (c) => { const m = /^[AB][A-Z]\d{4}(\d{2})(\d{2})$/.exec(c||''); if(!m) return false; const mo=+m[1], d=+m[2]; return mo>=1&&mo<=12&&d>=1&&d<=dim(mo); };
+  const mask = (c) => c[0] + '***' + c.slice(4,6) + '****';
+  const yStart = (S.year+1911)+'-01-01', yEnd = (S.year+1911)+'-12-31';
+  const addDays = (s, n) => { const d = new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+  const add = (instId, date, code, hours, status='有效', reason='') => {
+    const i = insts.find(x=>x.id===instId);
+    recs.push({ id:'R'+(seq++), date, instId, instName:i.name, code, hours, status, reason, note:'', createdAt:date+' 18:00:00', updatedAt:'' });
+  };
+  // 假資料（代號皆為虛構）
+  const people = ['AB12340512','BC56780930','AD90120101','AE34561120','AF78900305','BG11220714','AH33440808','AJ55660622','AK77881215','BL99001010'];
+  const fixed = [
+    ['2027-01-12','I01',0,1],['2027-01-13','I01',1,1],['2027-01-14','I02',2,2],['2027-01-20','I02',3,1],['2027-01-21','I03',4,1],
+    ['2027-02-03','I01',0,1],['2027-02-04','I02',1,1],['2027-02-05','I03',5,1],['2027-02-09','I01',6,1],['2027-02-10','I02',7,1],
+    ['2027-02-16','I03',8,1],['2027-02-17','I01',9,1],['2027-02-23','I02',2,1],['2027-02-24','I03',3,1],['2027-03-02','I01',0,1],
+    ['2027-03-03','I02',4,1],['2027-03-04','I03',5,1],['2027-03-08','I01',1,1],['2027-03-09','I02',6,1],['2027-03-10','I03',7,1]
+  ];
+  fixed.forEach(f => add(f[1], f[0], people[f[2]], f[3]));
+  // 刻意放入的狀況：一人累計已滿 12 小時；同人同日跨機構；單日 4 小時
+  ['2027-01-05','2027-01-06','2027-01-07','2027-01-18','2027-01-19','2027-01-25','2027-02-01','2027-02-02','2027-02-08','2027-02-15','2027-02-22','2027-03-01']
+    .forEach((d,k)=>add(['I01','I02','I03'][k%3], d, 'AM24680415', 1));
+  add('I01','2027-03-11','AN13570903',1); add('I02','2027-03-11','AN13570903',1);
+  add('I03','2027-03-12','BP86420228',4);
+  add('I01','2027-03-13','AM24680415',1,'待同意','個案情緒狀況需持續追蹤');
+
+  const E = (msg) => ({ ok:false, msg });
+  const yearHours = (code) => recs.filter(r=>r.code===code && r.status==='有效' && r.date>=yStart && r.date<=yEnd).reduce((a,r)=>a+r.hours,0);
+  const inst = (key) => insts.find(i=>i.key===key && i.active);
+  const view = (r, withInst) => ({ id:r.id, date:r.date, instName:r.instName, instId:r.instId, code:r.code, pid:r.code, hours:r.hours, status:r.status, reason:r.reason, note:r.note });
+
+  return (req) => {
+    const a = req.action;
+    if (a === 'ping') return { ok:true, today:TODAY, demo:true };
+    if (a.startsWith('admin_')) {
+      if (req.key !== 'DEMO-ADMIN') return E('金鑰不正確');
+      if (a === 'admin_overview') { qlog.push({time:TODAY+' 10:00:00',who:'人事室',action:'檢視完整編碼清單',target:'全部'}); } if (a === 'admin_overview') return { ok:true, today:TODAY, settings:S, insts:insts.filter(i=>i.active).map(i=>({id:i.id,name:i.name})),
+        records: recs.filter(r=>r.status==='有效'||r.status==='待同意').map(r=>({ ...view(r), code:r.code, pid:'p'+r.code.slice(0,2)+r.code.slice(4,8) })) };
+      if (a === 'admin_reveal') { const r = recs.find(x=>x.id===req.id); if(!r) return E('找不到紀錄'); qlog.push({time:TODAY+' 10:00:00',who:'人事室',action:'顯示完整代號',target:mask(r.code)}); return { ok:true, code:r.code }; }
+      if (a === 'admin_decide') {
+        const r = recs.find(x=>x.id===req.id); if(!r || r.status!=='待同意') return E('此筆已處理或不存在');
+        const before = r.status; r.status = req.decision==='approve' ? '有效' : '已退回'; r.note = req.note||''; r.updatedAt = TODAY+' 10:00:00';
+        elog.push({time:r.updatedAt,who:'人事室',action:req.decision==='approve'?'同意超額':'退回超額',target:r.id+' '+mask(r.code),detail:before+'→'+r.status+(r.note?'（'+r.note+'）':'')});
+        return { ok:true };
+      }
+      if (a === 'admin_fix') {
+        const nc = String(req.newCode||'').trim().toUpperCase(), why = String(req.reason||'').trim();
+        const hasH = req.hours !== undefined && req.hours !== null && req.hours !== '', nh = hasH ? Number(req.hours) : null;
+        if (!nc && !hasH) return E('請至少更正代號或時數其中一項');
+        if (nc && !validCode(nc)) return E('新代號格式不正確');
+        if (hasH && !(Number.isInteger(nh) && nh >= 1 && nh <= 8)) return E('時數須為 1 到 8 的整數');
+        if (!why) return E('請填寫更正原因');
+        const rec = recs.find(x=>x.id===req.id && x.status!=='已刪除'); if(!rec) return E('找不到紀錄');
+        const old = rec.code, oldH = rec.hours, cc = !!nc && nc!==old, hc = hasH && nh!==oldH;
+        if (!cc && !hc) return E('沒有任何變更');
+        const targets = cc && req.scope==='inst' ? recs.filter(x=>x.code===old && x.instId===rec.instId && x.status!=='已刪除') : [rec];
+        const what = cc && hc ? '代號及時數' : cc ? '代號' : '時數', finalCode = cc ? nc : old;
+        const total = recs.filter(x=>x.status==='有效').map(x=>({c:(cc&&targets.includes(x))?nc:x.code, h:(hc&&x===rec)?nh:x.hours})).filter(x=>x.c===finalCode).reduce((q,x)=>q+x.h,0);
+        targets.forEach(x=>{ if(cc) x.code=nc; x.note='人事室已更正'+what; x.updatedAt=TODAY+' 10:00:00'; });
+        if (hc) { rec.hours = nh; rec.note='人事室已更正'+what; }
+        const parts = []; if (cc) parts.push('代號 '+old+' → '+nc); if (hc) parts.push('時數 '+oldH+' → '+nh);
+        elog.push({time:TODAY+' 10:00:00',who:'人事室',action:'更正'+what,target:targets.length+' 筆（'+rec.instName+'）',detail:parts.join('；')+'（'+why+'）'});
+        return { ok:true, changed:targets.length, what, warn: total>S.yearCap ? '更正後該編碼本年度累計 '+total+' 小時，已超過上限 '+S.yearCap+' 小時，請確認是否需要處理。' : '' };
+      }
+      if (a === 'admin_logs') return { ok:true, query:qlog.slice(-200).reverse(), edit:elog.slice(-200).reverse() };
+      return E('不支援的操作');
+    }
+    const me = inst(req.key); if (!me) return E('金鑰不正確或已停用');
+    if (a === 'inst_login') return { ok:true, name:me.name, today:TODAY, cap:S.yearCap, dailyMax:S.dailyMax, backDays:S.reportBackDays, demo:true, lockedMonths:S.lockedMonths.split(',').filter(Boolean), lookupOpen:S.lookupOpen !== 0, unitPrice:S.unitPrice, year:S.year, announcement:'【示範公告】116年度填報自1月起適用；每人全年度累計超過12小時須經人事室同意。如有疑問請洽本局承辦人。' };
+    if (a === 'inst_list') {
+      const m = req.month || TODAY.slice(0,7), m1 = req.from || m, m2 = req.to || m;
+      return { ok:true, records: recs.filter(r=>r.instId===me.id && r.status!=='已刪除' && r.date.slice(0,7)>=m1 && r.date.slice(0,7)<=m2).sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id))
+        .map(r=>({ ...view(r), editable: r.status!=='已退回' && r.date >= addDays(TODAY,-S.reportBackDays) && !String(S.lockedMonths).split(',').includes(r.date.slice(0,7)) && !r.settledAt, settled: !!r.settledAt, locked: String(S.lockedMonths).split(',').includes(r.date.slice(0,7)) })) };
+    }
+    if (a === 'inst_add') {
+      if (!validDate(req.date)) return E('日期格式不正確');
+      if (req.date > TODAY) return E('不可填報未來日期');
+      if (req.date < addDays(TODAY,-S.reportBackDays)) return E('超過可補填期限（'+S.reportBackDays+' 日內）');
+      if (req.date < yStart || req.date > yEnd) return E('日期不在'+S.year+'年度內');
+      if (String(S.lockedMonths).split(',').includes(req.date.slice(0,7))) return E(req.date.slice(0,7)+' 已月結鎖定，不能再填報，請洽人事室');
+      if (!Array.isArray(req.rows) || !req.rows.length || req.rows.length > 30) return E('請填 1 到 30 筆');
+      const seenC = {}, bad = [];
+      req.rows.forEach((row, idx) => {
+        const c = String(row.code||'').trim().toUpperCase(), h = Number(row.hours);
+        if (!validCode(c)) bad.push({ idx, ok:false, msg:'代號格式不正確' });
+        else if (seenC[c]) bad.push({ idx, ok:false, msg:'這次填報中代號重複' });
+        else if (!(Number.isInteger(h) && h >= 1 && h <= 8)) bad.push({ idx, ok:false, msg:'時數須為 1 到 8 的整數' });
+        seenC[c] = 1;
+      });
+      if (bad.length) return { ok:false, msg:'有 '+bad.length+' 筆資料不正確，整批未送出，請修正後重送', results:bad };
+      const results = [];
+      req.rows.forEach((row, idx) => {
+        const code = String(row.code||'').trim().toUpperCase(), h = Number(row.hours);
+        if (!validCode(code)) return results.push({ idx, ok:false, msg:'代號格式不正確' });
+        if (!(Number.isInteger(h) && h >= 1 && h <= 8)) return results.push({ idx, ok:false, msg:'時數須為 1 到 8 的整數' });
+        const used = yearHours(code), pending = recs.some(r=>r.code===code && r.status==='待同意');
+        const sameDay = recs.filter(r=>r.code===code && r.date===req.date && (r.status==='有效'||r.status==='待同意'));
+        const dayTotal = sameDay.reduce((x,r)=>x+r.hours,0) + h;
+        const over = pending || used + h > S.yearCap;
+        const warns = [];
+        if (sameDay.length) warns.push('此代號當日已有紀錄');
+        if (dayTotal > S.dailyMax) warns.push('當日合計超過 '+S.dailyMax+' 小時');
+        add(me.id, req.date, code, h, over ? '待同意' : '有效', over ? String(req.reason||'').slice(0,100) : '');
+        results.push({ idx, ok:true, pending:over, warns, msg: over ? '已超過全年度 '+S.yearCap+' 小時，已送人事室審核，同意後才計入' : '已登錄' });
+      });
+      return { ok:true, results };
+    }
+    if (a === 'inst_update' || a === 'inst_delete') {
+      const r = recs.find(x=>x.id===req.id && x.instId===me.id && x.status!=='已刪除'); if(!r) return E('找不到這筆紀錄');
+      if (r.date < addDays(TODAY,-S.reportBackDays)) return E('已超過可修改期限');
+      if (String(S.lockedMonths).split(',').includes(r.date.slice(0,7))) return E(r.date.slice(0,7)+' 已月結鎖定，不能修改或刪除，請洽人事室更正');
+      if (r.settledAt) return E('此筆已核銷，不能修改或刪除，請洽人事室');
+      if (r.status === '已退回') return E('已退回的紀錄不能修改');
+      const before = r.date+' '+r.hours+'小時';
+      if (a === 'inst_delete') { r.status = '已刪除'; elog.push({time:TODAY+' 09:00:00',who:me.name,action:'刪除',target:r.id+' '+mask(r.code),detail:before}); return { ok:true }; }
+      const h = Number(req.hours);
+      if (!(Number.isInteger(h) && h >= 1 && h <= 8)) return E('時數須為 1 到 8 的整數');
+      if (req.date && (!validDate(req.date) || req.date > TODAY || req.date < yStart || req.date < addDays(TODAY,-S.reportBackDays))) return E('日期不在可填報範圍');
+      const nd = req.date || r.date;
+      if (r.status === '有效' && yearHours(r.code) - r.hours + h > S.yearCap) return E('修改後會超過全年度 '+S.yearCap+' 小時，請刪除後重新申請人事室同意');
+      r.hours = h; r.date = nd; r.updatedAt = TODAY+' 09:00:00';
+      elog.push({time:r.updatedAt,who:me.name,action:'修改',target:r.id+' '+mask(r.code),detail:before+' → '+r.date+' '+r.hours+'小時'});
+      return { ok:true };
+    }
+    if (a === 'inst_lookup') {
+      const code = String(req.code||'').trim().toUpperCase();
+      if (S.lookupOpen === 0) return E('查詢累計時數功能目前未開放，如有需要請洽人事室');
+      if (!validCode(code)) return E('代號格式不正確');
+      qlog.push({ time:TODAY+' 09:00:00', who:me.name, action:'查詢累計時數', target:mask(code) });
+      const h = yearHours(code), pend = recs.some(r=>r.code===code && r.status==='待同意');
+      return { ok:true, hours:h, cap:S.yearCap, reached:h >= S.yearCap, pending:pend };
+    }
+    return E('不支援的操作');
+  };
+})();
+function mockApi(req) { return new Promise(r => setTimeout(() => r(MOCK(req)), 120)); }
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SHOW_RPT = false; /* 月結核銷報表分頁：要開放時改成 true */
+let KEY = '', INFO = null;
+/* 頁面內建對話框（取代瀏覽器原生 alert/confirm/prompt） */
+function ask(title, o = {}) { return new Promise(res => {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form method="dialog"><h2 style="font-size:1.05rem;margin:0 0 .6rem">${esc(title)}</h2>${o.html || ''}${o.input ? `<input id="ask-in" style="width:100%" maxlength="100" placeholder="${esc(o.ph || '')}">` : ''}<div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem">${o.noCancel ? '' : '<button class="btn ghost sm" type="button" id="ask-no">取消</button>'}<button class="btn sm" value="yes" id="ask-yes">${esc(o.ok || '確定')}</button></div></form>`;
+  document.body.appendChild(d);
+  const no = d.querySelector('#ask-no'); if (no) no.onclick = () => d.close('no');
+  d.addEventListener('close', () => { const v = d.returnValue === 'yes' ? (o.input ? d.querySelector('#ask-in').value : true) : null; d.remove(); res(v); });
+  d.showModal(); const i = d.querySelector('#ask-in'); if (i) i.focus();
+}); }
+const say = (m) => ask(m, { noCancel:true });
+function showErrors(list) {
+  const li = list.map(e => `<li style="margin:.3rem 0"><b>第 ${e.n} 筆</b>${e.code ? `（<code>${esc(e.code)}</code>）` : ''}：${esc(e.msg)}</li>`).join('');
+  return ask(`有 ${list.length} 筆資料不正確，整批沒有送出`, { html:`<ul style="margin:.2rem 0 0;padding-left:1.2rem">${li}</ul><p class="hint" style="margin:.7rem 0 0">請修正後再送出。</p>`, noCancel:true, ok:'我知道了' });
+}
+
+
+async function api(payload) {
+  try {
+    if (DEMO) return await mockApi(payload);
+    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+    return await r.json();
+  } catch (e) { return { ok:false, msg:'連線失敗，請檢查網路後再試' }; }
+}
+const call = (action, extra) => api(Object.assign({ action, key:KEY }, extra));
+const box = (el, cls, text) => { el.innerHTML = text ? `<div class="msg ${cls}">${esc(text)}</div>` : ''; };
+
+/* 登入 */
+if (DEMO) $('#demo-note').hidden = false;
+$('#reason').addEventListener('input', () => { $('#reason-note').hidden = !$('#reason').value.trim(); });
+async function login() {
+  KEY = $('#key').value.trim(); if (!KEY) return box($('#login-msg'), 'bad', '請輸入金鑰');
+  $('#go').disabled = true;
+  const r = await call('inst_login'); $('#go').disabled = false;
+  if (!r.ok) { KEY = ''; return box($('#login-msg'), 'bad', r.msg); }
+  INFO = r; document.querySelector('[data-tab=rpt]').hidden = !SHOW_RPT; try { sessionStorage.setItem('k', KEY); } catch (_) {}
+  start();
+}
+function start() {
+  $('#login').hidden = true; $('#app').hidden = false; $('#logout').hidden = false;
+  $('#who').textContent = INFO.name;
+  $('#cap').textContent = INFO.cap;
+  document.querySelector('[data-tab=look]').hidden = INFO.lookupOpen === false;
+  $('#ann').hidden = !INFO.announcement; $('#ann-text').textContent = INFO.announcement || '';
+  $('#date').value = INFO.today; $('#date').max = INFO.today; $('#date').min = shift(INFO.today, -INFO.backDays);
+  $('#date-hint').textContent = `可補填最近 ${INFO.backDays} 日內的紀錄。`;
+  const dateHint = () => { const m = ($('#date').value || '').slice(0, 7); $('#date-hint').textContent = (INFO.lockedMonths || []).includes(m) ? `${m} 已月結鎖定，不能再填報，請洽人事室。` : `可補填最近 ${INFO.backDays} 日內的紀錄。`; };
+  $('#date').onchange = dateHint;
+  $('#month').value = INFO.today.slice(0, 7);
+  $('#rows').innerHTML = ''; addRow(); addRow();
+}
+function shift(s, n) { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+$('#go').onclick = login; $('#key').onkeydown = (e) => { if (e.key === 'Enter') login(); };
+$('#logout').onclick = () => { try { sessionStorage.removeItem('k'); } catch (_) {} location.reload(); };
+
+/* 分頁 */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  ['fill','look','mine','rpt'].forEach(t => $('#tab-' + t).hidden = (t !== b.dataset.tab));
+  if (b.dataset.tab === 'mine') loadMine();
+  if (b.dataset.tab === 'rpt' && !$('#rp-to').value) { $('#rp-to').value = $('#rp-from').value = INFO.today.slice(0, 7); }
+});
+
+/* 填報 */
+
+/* 補助識別碼檢核：身分別(A/B) + 英文字母 + 4 位數字 + 生日 MMDD */
+function codeOk(c) { const m = /^[AB][A-Z]\d{4}(\d{2})(\d{2})$/.exec(c); if (!m) return false; const mo = +m[1], d = +m[2]; return mo >= 1 && mo <= 12 && d >= 1 && d <= [31,29,31,30,31,30,31,31,30,31,30,31][mo - 1]; }
+function codeMsg(c) {
+  if (!c) return '';
+  if (c.length < 10) return `還差 ${10 - c.length} 碼（共 10 碼）`;
+  if (c.length > 10) return '超過 10 碼';
+  if (!/^[AB]/.test(c)) return '第 1 碼須為 A（教師）或 B（教保服務人員）';
+  if (!/^.[A-Z]/.test(c)) return '第 2 碼須為英文字母';
+  if (!/^..\d{4}/.test(c)) return '第 3 到 6 碼須為數字';
+  return codeOk(c) ? '' : '第 7 到 10 碼須為有效的生日月日（MMDD）';
+}
+function showErr(row, extra) { const c = row.querySelector('.c'), m = extra || codeMsg(c.value); row.querySelector('.err').textContent = m; c.setAttribute('aria-invalid', m ? 'true' : 'false'); return !m; }
+function clearErr(row) { row.querySelector('.err').textContent = ''; row.querySelector('.c').setAttribute('aria-invalid', 'false'); }
+function addRow() {
+  const d = document.createElement('div'); d.className = 'row';
+  d.innerHTML = `<div><label>補助識別碼</label><input class="code c" maxlength="10" autocomplete="off" inputmode="latin" placeholder="10 碼"><div class="err" aria-live="polite"></div></div>
+    <div><label>時數</label><input class="h" type="number" min="1" max="8" step="1" value="1"></div>
+    <button class="x" type="button" aria-label="移除這一位">✕</button>`;
+  const ci = d.querySelector('.c');
+  ci.addEventListener('input', () => { const v = ci.value.normalize('NFKC').replace(/\s/g, '').toUpperCase(); if (v !== ci.value) ci.value = v; if (v.length >= 10) showErr(d); else clearErr(d); });
+  ci.addEventListener('blur', () => showErr(d));
+  d.querySelector('.x').onclick = () => { if (document.querySelectorAll('#rows .row').length > 1) d.remove(); };
+  $('#rows').appendChild(d);
+}
+$('#addrow').onclick = addRow;
+$('#submit').onclick = async () => {
+  // 先在本機檢查：只要有一筆不合規定，整批都不送出
+  const rowEls = [...document.querySelectorAll('#rows .row')].filter(r => r.querySelector('.c').value.trim());
+  if (!rowEls.length) return box($('#fill-msg'), 'bad', '請至少填一位的識別碼');
+  let bad = 0, first = null; const seen = {}, errList = [];
+  rowEls.forEach((r, i) => {
+    const code = r.querySelector('.c').value.trim().toUpperCase(), h = Number(r.querySelector('.h').value);
+    let m = codeMsg(code);
+    if (!m && seen[code]) m = '這次填報中代號重複了';
+    if (!m && !(Number.isInteger(h) && h >= 1 && h <= 8)) { r.querySelector('.h').setAttribute('aria-invalid', 'true'); m = '時數須為 1 到 8 的整數'; } else r.querySelector('.h').setAttribute('aria-invalid', 'false');
+    seen[code] = 1;
+    if (!showErr(r, m)) { bad++; first = first || r; errList.push({ n:i + 1, code:code, msg:m }); }
+  });
+  if (bad) { box($('#fill-msg'), 'bad', `有 ${bad} 筆資料不正確，這次沒有任何資料被送出。`); await showErrors(errList); first.querySelector('input').focus(); return; }
+  const rows = rowEls.map(r => ({ code:r.querySelector('.c').value.trim().toUpperCase(), hours:Number(r.querySelector('.h').value) }));
+  const total = rows.reduce((s, x) => s + x.hours, 0);
+  const okSend = await ask('請確認填報內容', { ok:'確認送出', html:`<div style="line-height:1.8;margin:.2rem 0 .4rem"><div><b>諮商所：</b>${esc(INFO.name)}</div><div><b>使用日期：</b>${esc($('#date').value)}</div></div>
+    <table style="width:100%;border-collapse:collapse;font-size:.95rem"><thead><tr><th style="text-align:left;border-bottom:1px solid #ccd;padding:.3rem .2rem">補助識別碼</th><th style="text-align:right;border-bottom:1px solid #ccd;padding:.3rem .2rem">時數</th></tr></thead>
+    <tbody>${rows.map(x => `<tr><td style="padding:.3rem .2rem"><code>${esc(x.code)}</code></td><td style="text-align:right;padding:.3rem .2rem">${x.hours}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td style="padding:.4rem .2rem;border-top:1px solid #ccd"><b>共 ${rows.length} 人</b></td><td style="text-align:right;padding:.4rem .2rem;border-top:1px solid #ccd"><b>${total} 小時</b></td></tr></tfoot></table>
+    <p class="hint" style="margin:.6rem 0 0">送出後僅能在 ${INFO.backDays} 日內修改或刪除，請再核對。</p>` });
+  if (!okSend) return;
+  $('#submit').disabled = true;
+  const r = await call('inst_add', { date:$('#date').value, rows, reason:$('#reason').value });
+  $('#submit').disabled = false;
+  if (!r.ok && r.results) { const errs = r.results.map(x => ({ n:x.idx + 1, code:rows[x.idx].code, msg:x.msg })); box($('#fill-msg'), 'bad', r.msg); return showErrors(errs); }
+  if (!r.ok) return box($('#fill-msg'), 'bad', r.msg);
+  let html = '', okAll = true, anyPend = false; const keep = [];
+  r.results.forEach(x => {
+    const row = rows[x.idx], tag = row.code.slice(0, 1) + '***' + row.code.slice(4, 6) + '****';
+    if (!x.ok) { okAll = false; keep.push(x.idx); html += `<div class="msg bad">${esc(tag)}：${esc(x.msg)}</div>`; }
+    else { if (x.pending) anyPend = true; html += `<div class="msg ${x.pending || x.warns.length ? 'warn' : 'ok'}">${esc(tag)}：${esc(x.msg)}${x.warns.length ? '；' + esc(x.warns.join('；')) : ''}</div>`; }
+  });
+  $('#fill-msg').innerHTML = html;
+  // 成功的清掉，失敗的留著讓她修正
+  const failSet = new Set(keep); let n = 0;
+  rowEls.forEach(el => { if (!failSet.has(n)) el.remove(); n++; });
+  if (!document.querySelector('#rows .row')) { addRow(); addRow(); }
+  $('#reason').value = ''; $('#reason-note').hidden = true;
+};
+
+/* 查詢 */
+$('#lookup').onclick = async () => {
+  const code = $('#lcode').value.trim().normalize('NFKC').toUpperCase(); $('#lcode').value = code;
+  const lm = codeMsg(code) || (code ? '' : '請輸入識別碼'); if (lm) return box($('#look-out'), 'bad', lm);
+  $('#lookup').disabled = true;
+  const r = await call('inst_lookup', { code }); $('#lookup').disabled = false;
+  const out = $('#look-out');
+  if (!r.ok) return box(out, 'bad', r.msg);
+  let cls = 'ok', note = `尚未超過全年度 ${r.cap} 小時。`;
+  if (r.reached) { cls = 'warn'; note = `已達全年度 ${r.cap} 小時。再受理須先經人事室同意，填報時系統會自動送審。`; }
+  if (r.pending) { cls = 'warn'; note += ' 另有一筆超額紀錄等待人事室審核。'; }
+  out.innerHTML = `<div class="big">${esc(r.hours)} <span style="font-size:1rem;font-weight:600;color:var(--mute)">小時（本年度已使用）</span></div><div class="msg ${cls}">${esc(note)}</div>`;
+};
+$('#lcode').onkeydown = (e) => { if (e.key === 'Enter') $('#lookup').click(); };
+
+/* 我的紀錄 */
+const tagFor = (s) => s === '有效' ? 'ok' : s === '待同意' ? 'warn' : 'bad';
+const label = (s) => s === '待同意' ? '待人事室同意' : s === '已退回' ? '人事室退回' : '已計入';
+let CUR = [];
+async function loadMine() {
+  const r = await call('inst_list', { month:$('#month').value });
+  if (!r.ok) return;
+  CUR = r.records;
+  const tot = r.records.filter(x => x.status === '有效').reduce((a, x) => a + x.hours, 0);
+  $('#sum').innerHTML = `本月已計入 <b>${tot}</b> 小時（共 ${r.records.length} 筆）`;
+  $('#empty').hidden = r.records.length > 0;
+  $('#list').innerHTML = r.records.map(x => `<tr><td>${esc(x.date.slice(5))}</td><td><code>${esc(x.code)}</code></td><td>${esc(x.hours)}</td>
+    <td><span class="tag ${tagFor(x.status)}">${label(x.status)}</span>${x.note ? `<div class="hint">${esc(x.note)}</div>` : ''}</td>
+    <td style="white-space:nowrap">${x.editable ? `<button class="btn ghost sm" data-e="${esc(x.id)}">修改</button> <button class="btn danger sm" data-d="${esc(x.id)}">刪除</button>` : x.settled ? '<span class="hint">已核銷</span>' : x.locked ? '<span class="hint">已月結鎖定</span>' : ''}</td></tr>`).join('');
+}
+$('#month').onchange = loadMine;
+$('#rp-dl').onclick = async () => {
+  let m1 = $('#rp-from').value, m2 = $('#rp-to').value; if (!m1 || !m2) return say('請選擇起訖月份');
+  if (m1 > m2) [m1, m2] = [m2, m1];
+  const r = await call('inst_list', { from:m1, to:m2 }); if (!r.ok) return say(r.msg || '讀取失敗');
+  const up = INFO.unitPrice || 1600, roc = (d) => `${+d.slice(0, 4) - 1911}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
+  const mA = +m1.slice(5), mB = +m2.slice(5), yA = +m1.slice(0, 4) - 1911, yB = +m2.slice(0, 4) - 1911;
+  const period = yA === yB ? `${yA}年${mA}月至${mB}月` : `${yA}年${mA}月至${yB}年${mB}月`;
+  const ok = r.records.filter(x => x.status === '有效');
+  const td = 'border:1px solid #000;padding:4px 6px;', n = (v) => Number(v).toLocaleString('en-US');
+  const blank = (k, c) => Array.from({ length:k }, () => `<tr>${('<td style="' + td + '">&nbsp;</td>').repeat(c)}</tr>`).join('');
+  const F = { A:['高雄市政府教育局教師心理諮商補助計畫', '教師回饋'], B:['高雄市政府教育局教保服務人員心理諮商補助計畫', '教保服務人員回饋'] };
+  const pages = ['A', 'B'].map(role => {
+    const rs = ok.filter(x => x.code[0] === role); if (!rs.length) return '';
+    const by = {}; rs.forEach(x => (by[x.code] = by[x.code] || []).push(x));
+    const rows = Object.keys(by).sort().map(c => ({ c, h:by[c].reduce((a, x) => a + x.hours, 0), d:by[c].map(x => x.date).sort().map(roc).join('、') }));
+    const H = rows.reduce((a, x) => a + x.h, 0);
+    return `<div style="font-family:'標楷體',DFKai-SB,serif;font-size:13pt">
+<p style="text-align:center;font-size:16pt;font-weight:bold;margin:0 0 10pt">${F[role][0]}</p><p style="text-align:center;font-size:16pt;font-weight:bold;margin:0 0 10pt">心理諮商補助核銷報表</p>
+<p>一、機構名稱：${esc(INFO.name)}</p><p>二、申請補助月份：${period}</p><p>三、本期總計使用補助人次：${n(H)} 人次。</p><p>四、本期申請補助小時數，共計：${n(H)} 時。</p><p>五、本期申請補助金額，共計新台幣：${n(H * up)} 元。</p>
+<p>六、核銷清冊：</p>
+<table style="border-collapse:collapse;width:100%"><tr style="font-weight:bold;text-align:center"><td width="22%" style="${td}">補助識別碼</td><td width="13%" style="${td}">本期使用次數</td><td width="31%" style="${td}">服務日期</td><td width="13%" style="${td}">使用總時數</td><td width="21%" style="${td}">小計(元)</td></tr>
+${rows.map(x => `<tr><td style="${td}">${esc(x.c)}</td><td style="${td}text-align:center">${x.h}</td><td style="${td}">${x.d}</td><td style="${td}text-align:center">${x.h}</td><td style="${td}text-align:right">${n(x.h * up)}</td></tr>`).join('')}
+<tr style="font-weight:bold"><td style="${td}">合計（${rows.length} 人）</td><td style="${td}text-align:center">${H}</td><td style="${td}">&nbsp;</td><td style="${td}text-align:center">${H}</td><td style="${td}text-align:right">${n(H * up)}</td></tr></table>
+<p>七、使用諮商議題報表：${period}</p>
+<table style="border-collapse:collapse;width:60%"><tr style="font-weight:bold"><td style="${td}">諮商主要議題</td><td style="${td}">諮詢人次總計</td></tr>${['人際溝通', '學生輔導管教', '生涯規劃', '情緒困擾及情感交流', '職場適用'].map(t => `<tr><td style="${td}">${t}</td><td style="${td}">&nbsp;</td></tr>`).join('')}${blank(1, 2)}</table>
+<p>八、滿意度分析：${period}</p><table style="border-collapse:collapse;width:60%"><tr><td style="${td}">填答人數</td><td style="${td}">&nbsp;</td></tr><tr><td style="${td}">滿意度</td><td style="${td}">&nbsp;</td></tr></table>
+<p>九、${F[role][1]}：</p><table style="border-collapse:collapse;width:100%">${blank(4, 1)}</table>
+<p style="text-align:center">(表格如不敷使用請自行新增)</p><p>負責人簽章：<br><br>申請日期：</p>
+<p>備註：</p><p>本清冊所列均為實際使用補助情形，未涉及任何諮商內容，亦未重複請領其他補助。</p><p>本計畫補助心理諮商鐘點費每小時新臺幣 ${n(up)} 元（心理諮商時間需至少50-60分鐘）。各諮商所之鐘點費如超過補助鐘點費 ${n(up)} 元，其差額由教師自行負擔。</p></div>`;
+  }).filter(Boolean).join('<br clear="all" style="page-break-before:always;mso-break-type:page-break">');
+  if (!pages) return say('所選期間內沒有「已計入」的紀錄，沒有可產出的報表。');
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>心理諮商補助核銷報表</title><style>@page{size:A4;margin:2cm} p{margin:6pt 0}</style></head><body>${pages}</body></html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type:'application/msword' }));
+  a.download = `心理諮商補助核銷報表_${INFO.name}_${m1}至${m2}.doc`; a.click(); URL.revokeObjectURL(a.href);
+};
+let editing = null;
+$('#list').onclick = async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.d) { if (!await ask('確定刪除這筆紀錄？刪除會留下紀錄備查。', { ok:'刪除' })) return; const r = await call('inst_delete', { id:b.dataset.d }); if (!r.ok) await say(r.msg); loadMine(); }
+  if (b.dataset.e) { editing = CUR.find(x => x.id === b.dataset.e); $('#ed-date').value = editing.date; $('#ed-date').max = INFO.today; $('#ed-date').min = shift(INFO.today, -INFO.backDays); $('#ed-h').value = editing.hours; $('#ed-msg').innerHTML = ''; $('#dlg').showModal(); }
+};
+$('#ed-cancel').onclick = () => $('#dlg').close();
+$('#ed-save').onclick = async () => {
+  const r = await call('inst_update', { id:editing.id, date:$('#ed-date').value, hours:Number($('#ed-h').value) });
+  if (!r.ok) return box($('#ed-msg'), 'bad', r.msg);
+  $('#dlg').close(); loadMine();
+};
+
+try { const k = sessionStorage.getItem('k'); if (k) { $('#key').value = k; login(); } } catch (_) {}
+</script>
+</body>
+</html>

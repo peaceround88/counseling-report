@@ -353,16 +353,34 @@ function start() {
   $('#date').onchange = dateHint;
   $('#month').value = INFO.today.slice(0, 7);
   $('#rows').innerHTML = ''; addRow(); addRow();
+  restoreDraft();
+  try { const t = sessionStorage.getItem('tab'), tb = t && document.querySelector(`.tabs [data-tab=${t}]`); if (tb && !tb.hidden && t !== 'fill') tb.click(); } catch (_) {}
+}
+/* 重新整理時保留尚未送出的內容（只存在這個瀏覽器分頁，關閉分頁就清除） */
+function saveDraft() {
+  try {
+    const rows = [...document.querySelectorAll('#rows .row')].map(r => ({ c:r.querySelector('.c').value, h:r.querySelector('.h').value }));
+    sessionStorage.setItem('draft', JSON.stringify({ date:$('#date').value, reason:$('#reason').value, rows }));
+  } catch (_) {}
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(sessionStorage.getItem('draft') || 'null'); if (!d) return;
+    if (d.date && d.date >= $('#date').min && d.date <= $('#date').max) $('#date').value = d.date;
+    $('#reason').value = d.reason || ''; $('#reason-note').hidden = !$('#reason').value.trim();
+    if (d.rows && d.rows.length) { $('#rows').innerHTML = ''; d.rows.forEach(x => { addRow(); const r = document.querySelector('#rows .row:last-child'); r.querySelector('.c').value = x.c; r.querySelector('.h').value = x.h || 1; }); }
+  } catch (_) {}
 }
 function shift(s, n) { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 $('#go').onclick = login; $('#key').onkeydown = (e) => { if (e.key === 'Enter') login(); };
-$('#logout').onclick = () => { try { sessionStorage.removeItem('k'); } catch (_) {} location.reload(); };
+$('#logout').onclick = () => { try { ['k', 'tab', 'draft'].forEach(x => sessionStorage.removeItem(x)); } catch (_) {} location.reload(); };
 
 /* 分頁 */
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   ['fill','look','mine','rpt'].forEach(t => $('#tab-' + t).hidden = (t !== b.dataset.tab));
   if (b.dataset.tab === 'mine') loadMine();
+  try { sessionStorage.setItem('tab', b.dataset.tab); } catch (_) {}
   if (b.dataset.tab === 'rpt' && !$('#rp-to').value) { $('#rp-to').value = $('#rp-from').value = INFO.today.slice(0, 7); }
 });
 
@@ -392,7 +410,9 @@ function addRow() {
   d.querySelector('.x').onclick = () => { if (document.querySelectorAll('#rows .row').length > 1) d.remove(); };
   $('#rows').appendChild(d);
 }
-$('#addrow').onclick = addRow;
+$('#addrow').onclick = () => { addRow(); saveDraft(); };
+['#rows', '#date', '#reason'].forEach(s => document.querySelector(s).addEventListener('input', saveDraft));
+$('#rows').addEventListener('click', () => setTimeout(saveDraft, 0));
 $('#submit').onclick = async () => {
   // 先在本機檢查：只要有一筆不合規定，整批都不送出
   const rowEls = [...document.querySelectorAll('#rows .row')].filter(r => r.querySelector('.c').value.trim());
@@ -431,7 +451,7 @@ $('#submit').onclick = async () => {
   const failSet = new Set(keep); let n = 0;
   rowEls.forEach(el => { if (!failSet.has(n)) el.remove(); n++; });
   if (!document.querySelector('#rows .row')) { addRow(); addRow(); }
-  $('#reason').value = ''; $('#reason-note').hidden = true;
+  $('#reason').value = ''; $('#reason-note').hidden = true; try { sessionStorage.removeItem('draft'); } catch (_) {}
 };
 
 /* 查詢 */
@@ -460,7 +480,7 @@ async function loadMine() {
   const tot = r.records.filter(x => x.status === '有效').reduce((a, x) => a + x.hours, 0);
   $('#sum').innerHTML = `本月已計入 <b>${tot}</b> 小時（共 ${r.records.length} 筆）`;
   $('#empty').hidden = r.records.length > 0;
-  $('#list').innerHTML = r.records.map(x => `<tr><td>${esc(x.date.slice(5))}</td><td><code>${esc(x.code)}</code></td><td>${esc(x.hours)}</td>
+  $('#list').innerHTML = r.records.map(x => `<tr><td>${esc(String(x.date).slice(5, 10))}</td><td><code>${esc(x.code)}</code></td><td>${esc(x.hours)}</td>
     <td><span class="tag ${tagFor(x.status)}">${label(x.status)}</span>${x.note ? `<div class="hint">${esc(x.note)}</div>` : ''}</td>
     <td style="white-space:nowrap">${x.editable ? `<button class="btn ghost sm" data-e="${esc(x.id)}">修改</button> <button class="btn danger sm" data-d="${esc(x.id)}">刪除</button>` : x.settled ? '<span class="hint">已核銷</span>' : x.locked ? '<span class="hint">已月結鎖定</span>' : ''}</td></tr>`).join('');
 }
